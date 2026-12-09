@@ -1,0 +1,341 @@
+/* All styling for the Animator app. Its code only attaches class names. */
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { width: 100%; height: 100%; overflow: hidden; }
+
+/* ── Layout: two columns ─────────────────────────────────────────────────── */
+
+.app {
+  display: flex;
+  width: 100vw;
+  height: 100vh;
+  background: #1a1a2e;
+  color: #d4c5a0;
+  font-family: system-ui, sans-serif;
+  font-size: 14px;
+}
+
+/* Left column: the code editor. */
+.code-col {
+  width: 42%;
+  min-width: 320px;
+  max-width: 720px;
+  flex-shrink: 0;
+  display: flex;
+  border-right: 1px solid #3a3a5e;
+  background: #0f0f1e;
+}
+
+/* The code column stays in the DOM when collapsed, so CodeMirror keeps its
+   state; hiding it gives the right column the full width. */
+.app.code-hidden .code-col { display: none; }
+
+/* A small emoji button (the code pane's collapse toggle, and the playback
+   controls once they exist). */
+.icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #2a2a4a;
+  color: #d4c5a0;
+  border: 1px solid #4a4a8a;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 14px;
+  line-height: 1;
+  padding: 5px 8px;
+}
+.icon-btn:hover { background: #3a3a5e; }
+
+/* ── Code panel (left column) ───────────────────────────────────────────── */
+
+.code-panel {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.code-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 14px;
+  background: #1a1a3e;
+  border-bottom: 1px solid #3a3a5e;
+}
+.code-title {
+  color: #e8d8b0;
+  font-family: 'Georgia', serif;
+  font-size: 16px;
+  letter-spacing: 1px;
+}
+
+/* Wrapper holding the editor. */
+.code-editor-wrap {
+  flex: 1;
+  min-height: 0;
+  position: relative;
+  display: flex;
+}
+/* CodeMirror mount node: grows to fill the panel. */
+.code-editor {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  overflow: hidden;
+  background: #0d0d1a;
+}
+.code-editor .cm-editor { width: 100%; height: 100%; }
+
+/* Collapsible reference of the built-ins available to draw functions. */
+.reference {
+  margin: 8px 14px 0;
+  border: 1px solid #3a3a5e;
+  border-radius: 4px;
+  background: #0d0d1a;
+  overflow: hidden;
+}
+.reference-summary {
+  padding: 6px 12px;
+  cursor: pointer;
+  color: #b8a888;
+  font-family: monospace;
+  font-size: 12px;
+  user-select: none;
+}
+.reference-summary:hover { color: #e8d8b0; }
+.reference-body {
+  padding: 4px 12px 10px;
+  border-top: 1px solid #3a3a5e;
+}
+.reference-group { margin-top: 8px; }
+.reference-group-title {
+  color: #8a8aca;
+  font-family: monospace;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin-bottom: 4px;
+}
+.reference-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+  padding: 1px 0;
+}
+.reference-sig {
+  color: #89ddff;
+  font-family: monospace;
+  font-size: 12px;
+  white-space: pre;
+}
+.reference-desc { color: #6a7a8a; font-size: 11px; }
+
+/* ── Animation area (right column) ──────────────────────────────────────── */
+
+.animation-col {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.canvas-area {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #0a0a14;
+  container-type: size;
+}
+
+/* Show evaluation errors over the canvas without changing its size. */
+.output {
+  position: absolute;
+  inset: auto 12px 12px;
+  max-height: 40%;
+  overflow: auto;
+  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  font-size: 13px;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.output:not(:empty) {
+  padding: 12px;
+  border: 1px solid #754951;
+  border-radius: 4px;
+  background: #291a28;
+  color: #ffd0d0;
+}
+
+/* Button that reveals the code column again when it is hidden. */
+.reveal-code {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  z-index: 10;
+}
+
+/* A centred square that fits the (possibly non-square) animation area. Give your
+   <canvas> this class, so that drawings aren't stretched. */
+.canvas {
+  width: min(100cqw, 100cqh);
+  height: min(100cqw, 100cqh);
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 20px;
+  padding: 10px 14px;
+  border-top: 1px solid #3a3a5e;
+  background: #1a1a3e;
+}
+
+.control {
+  flex: 1 1 9rem;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 4px 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.control input,
+.control select {
+  grid-column: 1 / -1;
+  width: 100%;
+  min-width: 0;
+}
+
+.control input {
+  accent-color: #d4c5a0;
+}
+
+.drawing-picker { flex-basis: 11rem; }
+
+.control select {
+  padding: 4px 6px;
+  border: 1px solid #4a4a8a;
+  border-radius: 4px;
+  background: #0f0f1e;
+  color: inherit;
+  font: inherit;
+  color-scheme: dark;
+}
+
+/* ── Checkers (the extension) ───────────────────────────────────────────── */
+
+/* The button in the controls bar that opens and closes the board. */
+.checkers-toggle {
+  flex: 0 0 auto;
+  align-self: center;
+  padding: 6px 12px;
+}
+
+/* Covers the canvas area while the board is open. It sits under the "show
+   code" button (z-index 10) so that one stays usable. */
+.checkers {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 12px;
+  background: #0a0a14;
+}
+
+.checkers-status {
+  color: #e8d8b0;
+  font-size: 16px;
+  text-align: center;
+}
+
+/* A square board that fits the canvas area, leaving room for the text above
+   and below it. */
+.checkers-board {
+  --board: min(calc(100cqw - 24px), calc(100cqh - 120px));
+  flex-shrink: 0;
+  width: var(--board);
+  height: var(--board);
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  grid-template-rows: repeat(8, 1fr);
+  border: 4px solid #3a2a1e;
+}
+
+.checkers-square {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+}
+.checkers-square.light { background: #e8d8b0; }
+.checkers-square.dark { background: #6b4a35; cursor: pointer; }
+.checkers-square:focus-visible { outline: 2px solid #89ddff; outline-offset: -2px; }
+
+/* A square the selected piece can move to: green, with a dot when empty. */
+.checkers-square.target { background: #4f7a46; }
+.checkers-square.target:empty::after {
+  content: "";
+  width: 30%;
+  height: 30%;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.4);
+}
+
+.checkers-piece {
+  width: 78%;
+  height: 78%;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: calc(var(--board) / 8 * 0.45);
+  line-height: 1;
+  color: #f5d76e;
+  box-shadow: inset 0 -3px 0 rgba(0, 0, 0, 0.35);
+}
+.checkers-piece.red { background: #c0392b; border: 2px solid #f08a7e; }
+.checkers-piece.black { background: #1d1d24; border: 2px solid #8a8aa0; }
+
+/* A thin ring on the pieces that can move, and a thick one on the selected piece. */
+.checkers-square.movable .checkers-piece {
+  outline: 2px solid rgba(245, 215, 110, 0.6);
+  outline-offset: 2px;
+}
+.checkers-square.selected .checkers-piece {
+  outline: 3px solid #f5d76e;
+  outline-offset: 2px;
+}
+
+.checkers-footer {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 640px) {
+  .app { flex-direction: column; }
+  .code-col {
+    width: 100%;
+    min-width: 0;
+    height: 45%;
+    border-right: 0;
+    border-bottom: 1px solid #3a3a5e;
+  }
+}
